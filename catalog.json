@@ -1,0 +1,47 @@
+{
+  "name": "App Store",
+  "apps": {
+    "tts": {
+      "name": "Radio TTS library",
+      "description": "DECtalk and CCSpeaks speech over a Simple Radio signal.",
+      "version": "1.1.0",
+      "files": {
+        "tts.lua": "apps/tts/tts.lua"
+      },
+      "requires": ["simpleradio:insulator"]
+    },
+
+    "speak": {
+      "name": "speak command",
+      "description": "Say something over the radio from the shell.",
+      "version": "1.1.0",
+      "deps": ["tts"],
+      "files": {
+        "speak.lua": "apps/tts/speak.lua"
+      }
+    },
+
+    "voltmeter": {
+      "name": "Voltage monitor",
+      "description": "Live Power Grid voltage readout on the terminal.",
+      "version": "1.0.0",
+      "startup": "voltmeter.lua",
+      "files": {
+        "voltmeter.lua": "apps/voltmeter/voltmeter.lua"
+      },
+      "requires": ["voltmeter"]
+    },
+
+    "radio": {
+      "name": "Radio music player",
+      "description": "Shuffling dfpwm playlist player with monitor support.",
+      "version": "1.0.0",
+      "startup": "radio.lua",
+      "files": {
+        "radio.lua": "apps/radio/radio.lua",
+        "songs.txt": "apps/radio/songs.txt"
+      },
+      "requires": ["simpleradio:insulator"]
+    }
+  }
+}
