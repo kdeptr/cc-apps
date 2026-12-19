@@ -3,7 +3,11 @@
 --   speak the reactor is at full output
 --   speak -v nb warning, pressure is high     use Betty's voice
 --   speak -b ccspeaks a modern sounding voice
+--   speak -f tune.txt                         read the text from a file
 --   speak                                     interactive, Ctrl+T to quit
+--
+-- Use -f for anything long or multi-line. CC's terminal paste stops at
+-- the first newline, so pasting a multi-line tune only plays line one.
 --
 -- DECtalk voices: nh Paul (default), nb Betty, nf Frank, nd Dennis,
 --                 nk Kit, nr Rita, nu Ursula, nw Wendy
@@ -16,6 +20,7 @@ local tts = require("tts")
 
 local args = {...}
 local words = {}
+local file = nil
 local i = 1
 
 while i <= #args do
@@ -26,6 +31,9 @@ while i <= #args do
         i = i + 2
     elseif a == "-b" and args[i + 1] then
         tts.backend = args[i + 1]
+        i = i + 2
+    elseif a == "-f" and args[i + 1] then
+        file = args[i + 1]
         i = i + 2
     else
         words[#words + 1] = a
@@ -39,6 +47,23 @@ local function say(text)
     if not ok then
         printError(err)
     end
+end
+
+if file then
+    local path = shell.resolve(file)
+
+    if not fs.exists(path) then
+        printError("no such file: " .. path)
+        return
+    end
+
+    local h = fs.open(path, "r")
+    local text = h.readAll()
+
+    h.close()
+    say(text)
+
+    return
 end
 
 if #words > 0 then

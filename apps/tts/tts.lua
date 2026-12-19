@@ -21,6 +21,7 @@ M.voice = nil        -- dectalk: "nh" Paul, "nb" Betty, "nf" Frank,
                      -- "nd" Dennis, "nh" is the default
 M.normalize = true   -- dectalk output is quiet; lift it toward full scale
 M.maxChars = 300     -- server limit is 1024, but shorter keeps memory down
+M.hardLimit = 1024   -- the server's own cap on one request
 
 local ENDPOINTS = {
     dectalk = "https://tts.cyzon.us/tts",
@@ -96,6 +97,16 @@ local function split(text, limit)
     flush()
 
     return parts
+end
+
+-- Tone and phoneme sequences are timing-sensitive: splitting them puts a
+-- buffering gap in the middle of the tune. They are also far denser than
+-- speech (the 640-character Mario theme is only 11 seconds), so the whole
+-- thing fits one request comfortably.
+local function musical(text)
+    return text:find("%[:t%s*%d", 1) ~= nil
+        or text:find("%[:phoneme", 1) ~= nil
+        or text:find("%[:tone", 1) ~= nil
 end
 
 local function fetch(text)
@@ -347,7 +358,23 @@ function M.say(text, volume)
 
     volume = volume or M.volume
 
-    for _, part in ipairs(split(text, M.maxChars)) do
+    -- Collapse newlines so a tune kept in a file arrives as one line.
+    text = text:gsub("%s+", " ")
+
+    local parts
+
+    if musical(text) then
+        if #text > M.hardLimit then
+            return false, ("tone sequence is %d characters, the server allows %d")
+                :format(#text, M.hardLimit)
+        end
+
+        parts = {text}
+    else
+        parts = split(text, math.min(M.maxChars, M.hardLimit))
+    end
+
+    for _, part in ipairs(parts) do
         local data, err = fetch(part)
 
         if not data then
